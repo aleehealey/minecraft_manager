@@ -1,0 +1,23 @@
+[Unit]
+Description=Minecraft Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu
+# Heap size is controlled by /home/ubuntu/jvm-args.env so the manager app can
+# tune it without editing this unit file.
+EnvironmentFile=-/home/ubuntu/jvm-args.env
+ExecStart=/bin/sh -c "exec /usr/bin/java ${JVM_ARGS:--Xmx4G -Xms2G} -jar /home/ubuntu/server.jar nogui"
+Restart=on-failure
+RestartSec=10s
+StandardOutput=journal
+StandardError=journal
+# Give it time to save the world on shutdown.
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

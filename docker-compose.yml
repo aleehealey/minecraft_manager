@@ -1,0 +1,50 @@
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile.dev
+    container_name: minecraft-manager-server
+    ports:
+      - "4000:4000"
+    environment:
+      AWS_REGION: ${AWS_REGION:-us-west-2}
+      EC2_INSTANCE_ID: ${EC2_INSTANCE_ID:-i-0398acf413dada15d}
+      SSH_USER: ${SSH_USER:-ubuntu}
+      SSH_KEY_PATH: /pem/minecraft.pem
+      MC_DIR: ${MC_DIR:-/home/ubuntu}
+      PORT: "4000"
+      # AWS SDK will read ~/.aws/credentials & ~/.aws/config from the mount below
+      AWS_SHARED_CREDENTIALS_FILE: /aws-config/credentials
+      AWS_CONFIG_FILE: /aws-config/config
+      AWS_PROFILE: ${AWS_PROFILE:-default}
+    volumes:
+      # Source for hot reload
+      - ./server:/app
+      # Keep node_modules isolated to the container (built for linux)
+      - server-node-modules:/app/node_modules
+      # The SSH key used to reach the Minecraft EC2
+      - ../minecraft.pem:/pem/minecraft.pem:ro
+      # Reuse the host's AWS CLI config (works whether you're on Windows or *nix)
+      - ${USERPROFILE:-${HOME}}/.aws:/aws-config:ro
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile.dev
+    container_name: minecraft-manager-web
+    ports:
+      - "5173:5173"
+    environment:
+      # Vite proxies /api here when running in-cluster
+      API_PROXY: http://server:4000
+    volumes:
+      - ./web:/app
+      - web-node-modules:/app/node_modules
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  server-node-modules:
+  web-node-modules:
