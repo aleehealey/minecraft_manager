@@ -5,6 +5,7 @@ export type Ec2State =
   | "terminated"
   | "stopping"
   | "stopped"
+  | "absent"
   | "unknown";
 
 export interface Ec2Status {
@@ -12,6 +13,7 @@ export interface Ec2Status {
   state: Ec2State;
   publicDnsName: string | null;
   publicIpAddress: string | null;
+  usesBackups: boolean;
 }
 
 export type MinecraftState =

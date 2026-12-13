@@ -89,13 +89,34 @@ Same URLs as above.
 | Variable          | Default               | Description                                                         |
 | ----------------- | --------------------- | ------------------------------------------------------------------- |
 | `AWS_REGION`      | `us-west-2`           | AWS region where the EC2 lives.                                     |
-| `EC2_INSTANCE_ID` | *(required)*          | The instance ID (`i-…`) of the Minecraft server.                    |
+| `EC2_INSTANCE_NAME` | `minecraft`         | The server's Name tag. The manager finds the server by this tag.    |
+| `GITHUB_TOKEN`    | *(empty)*             | Token that may run Actions on `aleehealey/aws-infra`. Turns on backups (below). |
+| `EC2_INSTANCE_ID` | *(optional)*          | Only used while that exact instance still exists.                   |
 | `SSH_USER`        | `ubuntu`              | SSH login user.                                                     |
 | `SSH_KEY_PATH`    | `../../minecraft.pem` | Path to the `.pem` file. Absolute or relative to `server/`.         |
 | `MC_DIR`          | `/home/ubuntu`        | Where the Minecraft files live on the EC2.                          |
 | `PORT`            | `4000`                | Local API port.                                                     |
 
 In Docker, the compose file remaps `SSH_KEY_PATH` to `/pem/minecraft.pem` (the file is bind-mounted read-only from `../minecraft.pem`) and mounts `~/.aws` for AWS creds. Override any of the above through `.env` at the repo root or by editing `docker-compose.yml`.
+
+## Turning the server off with a backup
+
+When `GITHUB_TOKEN` is set, Start and Stop go through the `minecraft` workflow
+in [aws-infra](https://github.com/aleehealey/aws-infra):
+
+- **Back up & shut down** stops the server, backs up its disk, waits until the
+  backup is complete and then deletes the server and its disk, so nothing is
+  billed but the backup. The newest 2 backups are kept.
+- **Start EC2** builds a new server from the newest backup (or just starts it,
+  if it's only stopped). It takes a few minutes, and the server gets a new IP
+  and instance ID, which the manager picks up by the server's Name tag.
+
+To set it up once: on GitHub, go to Settings > Developer settings >
+Fine-grained tokens, make a token with access to only `aleehealey/aws-infra`
+and the permission "Actions: Read and write", and put it in `server/.env` as
+`GITHUB_TOKEN=...`.
+
+Without a token, Start and Stop only start and stop the server, as before.
 
 ## Setting up a new EC2 server from scratch
 

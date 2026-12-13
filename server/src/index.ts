@@ -277,6 +277,6 @@ app.get(
 app.listen(config.port, () => {
   console.log(`[minecraft-manager] listening on http://localhost:${config.port}`);
   console.log(
-    `[minecraft-manager] EC2 instance ${config.ec2InstanceId} in ${config.awsRegion}`,
+    `[minecraft-manager] EC2 instance tagged ${config.ec2InstanceName} in ${config.awsRegion}${config.githubToken ? " (on/off with backups via " + config.infraRepo + ")" : ""}`,
   );
 });
