@@ -46,6 +46,9 @@ export default function App() {
     if (!status) return "Loading…";
     const host =
       status.ec2.publicDnsName || status.ec2.publicIpAddress || "—";
+    if (status.ec2.state === "absent") {
+      return "Server is off · only its backup is kept";
+    }
     return `EC2 ${status.ec2.instanceId} · ${host}`;
   }, [status]);
 

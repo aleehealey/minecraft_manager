@@ -8,7 +8,7 @@ services:
       - "4000:4000"
     environment:
       AWS_REGION: ${AWS_REGION:-us-west-2}
-      EC2_INSTANCE_ID: ${EC2_INSTANCE_ID:-i-0398acf413dada15d}
+      EC2_INSTANCE_NAME: ${EC2_INSTANCE_NAME:-minecraft}
       SSH_USER: ${SSH_USER:-ubuntu}
       SSH_KEY_PATH: /pem/minecraft.pem
       MC_DIR: ${MC_DIR:-/home/ubuntu}

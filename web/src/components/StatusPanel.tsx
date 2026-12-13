@@ -12,6 +12,8 @@ interface Props {
 function ec2Badge(state: string) {
   if (state === "running") return <span className="badge ok">running</span>;
   if (state === "stopped") return <span className="badge muted">stopped</span>;
+  if (state === "absent")
+    return <span className="badge muted">off (backed up)</span>;
   if (state === "pending" || state === "stopping")
     return <span className="badge warn">{state}</span>;
   return <span className="badge err">{state}</span>;
@@ -90,11 +92,18 @@ export function StatusPanel({ status, statusErr, onRefresh, notify }: Props) {
         <button
           className="danger"
           disabled={
-            !!busy || ec2State === "stopped" || ec2State === "stopping"
+            !!busy ||
+            ec2State === "stopped" ||
+            ec2State === "stopping" ||
+            ec2State === "absent"
           }
           onClick={() => act("stop EC2", api.stopEc2)}
         >
-          {busy === "stop EC2" ? "Stopping…" : "Stop EC2"}
+          {busy === "stop EC2"
+            ? "Stopping…"
+            : status?.ec2.usesBackups
+              ? "Back up & shut down"
+              : "Stop EC2"}
         </button>
         <div className="spacer" />
         <button
